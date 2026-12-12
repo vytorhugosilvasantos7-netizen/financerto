@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080c13" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Organize suas finanças, anote seus gastos e acompanhe seu dinheiro pelo celular." />
+    <title>FinanCerto — Controle financeiro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main id="desktop-notice" class="desktop-notice">
+      <section class="desktop-notice-card">
+        <span class="brand-icon" aria-hidden="true">F</span>
+        <h1>Feito para o celular<span class="accent-dot">.</span></h1>
+        <p>Abra o FinanCerto no navegador do seu iPhone ou celular Android para anotar seus gastos.</p>
+      </section>
+    </main>
+    <main id="auth-view" class="auth-view">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <a class="brand" href="#" aria-label="FinanCerto, início"><span class="brand-icon" aria-hidden="true">F</span> FinanCerto</a>
+        <p class="eyebrow">SEU DINHEIRO, MAIS CLARO</p>
+        <h1 id="auth-title">Anote. Acompanhe. Pronto.</h1>
+        <p class="auth-description">Entre para guardar seus gastos com segurança e acessar tudo em seus dispositivos.</p>
+        <form id="auth-form" class="form-stack">
+          <label for="auth-email">Seu e-mail
+            <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="voce@email.com" />
+          </label>
+          <label for="auth-password">Senha
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Pelo menos 8 caracteres" />
+          </label>
+          <button id="auth-submit" class="button button-primary" type="submit">Entrar</button>
+          <p id="auth-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch-copy"><span id="auth-switch-label">Ainda não tem uma conta?</span>
+          <button id="auth-switch" class="text-button" type="button">Criar conta</button>
+        </p>
+        <p class="privacy-note">Seus registros são privados e vinculados à sua conta.</p>
+      </section>
+    </main>
+
+    <div id="app-view" class="app-view" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="FinanCerto, início"><span class="brand-icon" aria-hidden="true">F</span> FinanCerto</a>
+        <div class="topbar-actions">
+          <span id="user-initial" class="user-initial" aria-hidden="true">M</span>
+          <button id="sign-out" class="text-button sign-out" type="button">Sair</button>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">SEU RESUMO</p>
+            <h1>Seus gastos<span class="accent-dot">.</span></h1>
+            <p class="welcome-copy">Um passo de cada vez. Seu dinheiro sob controle.</p>
+          </div>
+          <label class="month-picker" for="month-filter">
+            <span>Mês</span>
+            <input id="month-filter" type="month" aria-label="Escolha o mês dos gastos" />
+          </label>
+        </section>
+
+        <div id="app-status" class="app-status" role="status" aria-live="polite" hidden></div>
+
+        <section class="summary-card" aria-labelledby="summary-title">
+          <div class="summary-topline">
+            <span id="summary-title">Total neste mês</span>
+            <span class="summary-mark" aria-hidden="true">↗</span>
+          </div>
+          <strong id="month-total" class="month-total">R$ 0,00</strong>
+          <span id="month-count" class="summary-caption">Nenhum gasto registrado</span>
+          <div class="summary-decoration" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </section>
+
+        <details class="quick-tap">
+          <summary>Configurar Toque Atrás no iPhone</summary>
+          <p>Abra o formulário de gasto com dois ou três toques atrás do iPhone.</p>
+          <div id="quick-link-setup" hidden>
+            <label for="quick-link">Link para o Atalho
+              <input id="quick-link" type="url" readonly />
+            </label>
+            <button id="copy-quick-link" class="button button-secondary" type="button">Copiar link</button>
+            <p id="quick-link-status" class="form-status" role="status" aria-live="polite"></p>
+          </div>
+          <p id="quick-link-unavailable">Publique o FinanCerto em um endereço HTTPS para gerar o link do atalho.</p>
+          <ol>
+            <li>No app <strong>Atalhos</strong>, crie um atalho com a ação <strong>Abrir URLs</strong> e cole o link acima.</li>
+            <li>Em <strong>Ajustes → Acessibilidade → Toque → Toque Atrás</strong>, escolha Toque Duplo ou Toque Triplo.</li>
+            <li>Selecione o atalho que você criou.</li>
+          </ol>
+          <p>O site não detecta o toque sozinho. Talvez seja necessário entrar na conta ao abrir o link.</p>
+        </details>
+
+        <section class="history-section" aria-labelledby="history-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SEU DIA A DIA</p>
+              <h2 id="history-title">Gastos recentes</h2>
+            </div>
+            <button id="refresh-expenses" class="icon-button" type="button" aria-label="Atualizar gastos" title="Atualizar">↻</button>
+          </div>
+          <div id="expense-list" class="expense-list" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">＋</span>
+            <strong>Nenhum gasto por aqui</strong>
+            <p>Adicione o primeiro gasto do mês para começar seu acompanhamento.</p>
+            <button class="text-button empty-add" type="button" data-open-expense>Adicionar meu primeiro gasto</button>
+          </div>
+        </section>
+      </main>
+
+      <button id="add-expense" class="add-expense-button" type="button">
+        <span aria-hidden="true">＋</span> Adicionar gasto
+      </button>
+    </div>
+
+    <dialog id="expense-dialog" class="expense-dialog" aria-labelledby="expense-title">
+      <form id="expense-form" class="expense-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">ANOTAÇÃO RÁPIDA</p><h2 id="expense-title">Novo gasto</h2></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="Fechar">×</button>
+        </div>
+        <label for="expense-description">O que você pagou?
+          <input id="expense-description" name="description" type="text" maxlength="120" required autofocus placeholder="Ex.: Café, mercado, combustível" />
+        </label>
+        <div class="form-row">
+          <label for="expense-amount">Quanto foi?
+            <span class="amount-input"><span>R$</span><input id="expense-amount" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required placeholder="0,00" /></span>
+          </label>
+          <label for="expense-date">Data
+            <input id="expense-date" name="occurred_on" type="date" required />
+          </label>
+        </div>
+        <label for="expense-category">Categoria
+          <select id="expense-category" name="category" required>
+            <option value="food">Alimentação</option>
+            <option value="transport">Transporte</option>
+            <option value="home">Casa</option>
+            <option value="health">Saúde</option>
+            <option value="leisure">Lazer</option>
+            <option value="bills">Contas</option>
+            <option value="other">Outros</option>
+          </select>
+        </label>
+        <p id="expense-form-status" class="form-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+          <button id="save-expense" class="button button-primary" type="submit">Salvar gasto</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
