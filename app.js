@@ -326,6 +326,9 @@ authForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  if (result.data.session?.user) {
+    setAuthView(result.data.session.user);
+  }
   authForm.reset();
   setStatus(authStatus, "");
 });
