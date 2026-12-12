@@ -5,8 +5,9 @@ Aplicativo web feito para celulares: em navegadores de desktop com mouse, mostra
 ## Preparar o Supabase
 
 1. No SQL Editor do projeto Supabase configurado em `config.js`, execute `supabase/migrations/20261211000000_create_personal_expenses.sql`.
-2. Em **Authentication → Providers → Email**, mantenha o provedor de e-mail ativo, permita novos cadastros e desative **Confirm email** para que a pessoa entre imediatamente após criar a conta. Sem essa configuração, o Supabase exige a confirmação por e-mail antes da entrada.
-3. Use a chave pública `publishable` no navegador. Nunca coloque uma chave `service_role` neste app.
+2. Para permitir o cadastro pelo Atalhos sem abrir o site, execute também `supabase/migrations/20261212000000_create_shortcut_access.sql`.
+3. Em **Authentication → Providers → Email**, mantenha o provedor de e-mail ativo, permita novos cadastros e desative **Confirm email** para que a pessoa entre imediatamente após criar a conta. Sem essa configuração, o Supabase exige a confirmação por e-mail antes da entrada.
+4. Use a chave pública `publishable` no navegador. Nunca coloque uma chave `service_role` neste app.
 
 O cadastro público cria uma conta no Supabase Authentication com o e-mail informado (por exemplo, um Gmail) e uma senha; ele não cria uma conta Google. Com a confirmação desativada, o endereço não é verificado, então qualquer pessoa pode cadastrar um e-mail que não lhe pertence. Após a aplicação da migration, a política RLS da tabela limita cada conta aos registros próprios.
 
@@ -20,7 +21,13 @@ Para adicionar à tela inicial, abra o site no navegador do celular e use a opç
 
 Os campos usam texto de 16 px para evitar o zoom automático ao digitar no iPhone. O site também solicita que o zoom manual seja desativado; alguns navegadores podem ignorar essa solicitação por acessibilidade.
 
-## Abrir com Toque Atrás no iPhone
+## Registrar gastos com Toque Atrás no iPhone
+
+Em **Configurar Toque Atrás no iPhone**, a pessoa pode criar uma chave exclusiva e seguir o passo a passo para montar um atalho que pede descrição, valor e categoria e envia o gasto ao Supabase. O atalho mostra uma notificação apenas quando a resposta confirma o salvamento. A criação do atalho e a escolha em **Ajustes → Acessibilidade → Toque → Toque Atrás** são manuais no iPhone.
+
+A chave permite apenas inserir gastos na conta que a criou. O banco armazena somente o hash da chave, que é exibida uma única vez no app. Ela fica guardada no atalho: não compartilhe o atalho ou a chave. Ao criar outra chave, a anterior deixa de funcionar; também é possível revogar a chave no app. Se a conexão cair depois do envio, confira a lista de gastos antes de tentar novamente para evitar duplicações. O iPhone precisa de internet e de permissão de notificações para o Atalhos.
+
+Como alternativa, é possível abrir o formulário no site:
 
 1. Publique o site em HTTPS, abra-o no Safari do iPhone e entre na conta.
 2. No FinanCerto, abra **Configurar Toque Atrás no iPhone** e copie o link gerado. Ele termina em `?novo=1` e não contém dados da conta.

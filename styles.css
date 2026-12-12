@@ -227,13 +227,16 @@ input::placeholder { color: #78869b; }
 
 .quick-tap { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #1a2940, #111b2b); box-shadow: inset 0 1px rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.18); animation: rise-in .55s .12s both; }
 .quick-tap summary { color: #a9caff; font-size: 13px; font-weight: 700; cursor: pointer; }
-.quick-tap p, .quick-tap ol { color: var(--muted); font-size: 12px; line-height: 1.6; }
-.quick-tap ol { padding-left: 20px; }
+.quick-tap p, .quick-tap ol, .quick-tap ul { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.quick-tap ol, .quick-tap ul { padding-left: 20px; }
 .quick-tap li + li { margin-top: 10px; }
 .quick-tap li::marker { color: #8ab8ff; font-weight: 700; }
 .quick-tap strong { color: var(--ink); }
 .quick-tap .button { margin-top: 10px; }
 .quick-tap .form-status { margin-top: 8px; }
+.shortcut-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shortcut-config label { margin-top: 14px; }
+.quick-tap details { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 .history-section { margin-top: 35px; animation: rise-in .55s .2s both; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }

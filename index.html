@@ -85,26 +85,74 @@
 
         <details class="quick-tap">
           <summary>Configurar Toque Atrás no iPhone</summary>
-          <p>Configure uma vez para abrir o formulário de gasto com dois toques atrás do iPhone.</p>
-          <div id="quick-link-setup" hidden>
-            <label for="quick-link">Seu link pronto para copiar
-              <input id="quick-link" type="url" readonly />
-            </label>
-            <button id="copy-quick-link" class="button button-secondary" type="button">Copiar link</button>
-            <p id="quick-link-status" class="form-status" role="status" aria-live="polite"></p>
+          <p>Registre um gasto pelo app Atalhos, sem abrir o site. O iPhone pedirá os dados em etapas e mostrará uma notificação após salvar.</p>
+          <p>Crie uma chave exclusiva para este atalho. Ela permite adicionar gastos à sua conta; não compartilhe. Criar outra chave desativa a anterior.</p>
+          <div class="shortcut-actions">
+            <button id="create-shortcut-key" class="button button-primary" type="button">Criar chave do atalho</button>
+            <button id="revoke-shortcut-key" class="button button-secondary" type="button">Revogar chave</button>
           </div>
-          <p id="quick-link-unavailable">Para gerar o link, abra o FinanCerto publicado em um endereço HTTPS.</p>
-          <p><strong>Como configurar:</strong></p>
+          <div id="shortcut-key-setup" hidden>
+            <label for="shortcut-key">Chave secreta do atalho
+              <input id="shortcut-key" type="password" readonly />
+            </label>
+            <button class="button button-secondary" type="button" data-copy-shortcut="shortcut-key">Copiar chave</button>
+            <p>Copie agora: por segurança, ela não poderá ser exibida novamente.</p>
+          </div>
+          <p id="shortcut-status" class="form-status" role="status" aria-live="polite"></p>
+          <p><strong>Como montar o atalho:</strong></p>
           <ol>
-            <li>Com o FinanCerto aberto em HTTPS, toque em <strong>Copiar link</strong> acima.</li>
-            <li>Abra o app <strong>Atalhos</strong> do iPhone e toque em <strong>＋</strong> para criar um atalho.</li>
-            <li>Procure e adicione a ação <strong>Abrir URLs</strong>. Toque no campo da URL e cole o link copiado.</li>
-            <li>Dê ao atalho o nome <strong>Novo gasto</strong> e toque em <strong>OK</strong> para salvar.</li>
-            <li>Abra <strong>Ajustes → Acessibilidade → Toque → Toque Atrás → Toque Duplo</strong>.</li>
-            <li>Na lista, escolha o atalho <strong>Novo gasto</strong>.</li>
-            <li>Dê dois toques atrás do iPhone. No formulário que abrir, preencha os dados e toque em <strong>Salvar gasto</strong>.</li>
+            <li>Crie e copie a chave acima. No app <strong>Atalhos</strong>, toque em <strong>＋</strong> para criar um atalho chamado <strong>Novo gasto</strong>.</li>
+            <li>Adicione uma ação <strong>Texto</strong> e cole a chave. Não compartilhe esse atalho.</li>
+            <li>Adicione duas ações <strong>Solicitar Entrada</strong>: uma para a descrição (Texto) e outra para o valor em reais (Número). Use um valor positivo com até duas casas decimais.</li>
+            <li>Adicione uma ação <strong>Lista</strong> com as opções: Alimentação, Transporte, Casa, Saúde, Lazer, Contas e Outros. Depois adicione <strong>Escolher da Lista</strong>.</li>
+            <li>Adicione uma ação <strong>Data</strong> definida como data atual e uma ação <strong>Formatar Data</strong>. Em formato personalizado, use <strong>yyyy-MM-dd</strong>.</li>
+            <li>Adicione <strong>Obter Conteúdo de URL</strong>. Cole a URL abaixo, abra as opções da ação, escolha o método <strong>POST</strong> e adicione o cabeçalho <strong>apikey</strong> com a chave pública abaixo.</li>
+            <li>Na mesma ação, escolha corpo da solicitação <strong>JSON</strong>. Adicione os campos listados abaixo e selecione as respectivas variáveis das ações anteriores.</li>
+            <li>Depois da solicitação, use <strong>Obter Valor do Dicionário</strong> com a chave <strong>saved</strong> e adicione <strong>Se</strong>. Somente se o valor for verdadeiro, adicione <strong>Mostrar Notificação</strong> com “Gasto salvo no FinanCerto”. Caso contrário, mostre um alerta de erro.</li>
+            <li>Salve o atalho. Em <strong>Ajustes → Acessibilidade → Toque → Toque Atrás → Toque Duplo</strong>, selecione <strong>Novo gasto</strong>.</li>
           </ol>
-          <p>O iPhone faz a configuração; o site não pode ativá-la sozinho. Talvez seja necessário entrar na conta ao abrir o link. A disponibilidade depende do aparelho e do iOS.</p>
+          <div class="shortcut-config">
+            <label for="shortcut-url">URL da solicitação
+              <input id="shortcut-url" type="url" readonly />
+            </label>
+            <button class="button button-secondary" type="button" data-copy-shortcut="shortcut-url">Copiar URL</button>
+            <label for="shortcut-apikey">Chave pública para o cabeçalho apikey
+              <input id="shortcut-apikey" type="text" readonly />
+            </label>
+            <button class="button button-secondary" type="button" data-copy-shortcut="shortcut-apikey">Copiar chave pública</button>
+            <p id="shortcut-copy-status" class="form-status" role="status" aria-live="polite"></p>
+          </div>
+          <p><strong>Campos do JSON:</strong></p>
+          <ul>
+            <li><strong>p_key</strong> (Texto): variável da ação Texto com a chave secreta.</li>
+            <li><strong>p_description</strong> (Texto): resposta da descrição.</li>
+            <li><strong>p_amount</strong> (Número): resposta do valor.</li>
+            <li><strong>p_category</strong> (Texto): item escolhido na lista.</li>
+            <li><strong>p_date</strong> (Texto): data formatada.</li>
+          </ul>
+          <p>O iPhone precisa de internet e permissão para mostrar notificações do Atalhos. Se não receber a confirmação, confira a lista de gastos antes de tentar novamente, para evitar duplicações.</p>
+          <details>
+            <summary>Alternativa: abrir o formulário no site</summary>
+            <div id="quick-link-setup" hidden>
+              <label for="quick-link">Seu link pronto para copiar
+                <input id="quick-link" type="url" readonly />
+              </label>
+              <button id="copy-quick-link" class="button button-secondary" type="button">Copiar link</button>
+              <p id="quick-link-status" class="form-status" role="status" aria-live="polite"></p>
+            </div>
+            <p id="quick-link-unavailable">Para gerar o link, abra o FinanCerto publicado em um endereço HTTPS.</p>
+            <p><strong>Como configurar:</strong></p>
+            <ol>
+              <li>Com o FinanCerto aberto em HTTPS, toque em <strong>Copiar link</strong> acima.</li>
+              <li>Abra o app <strong>Atalhos</strong> do iPhone e toque em <strong>＋</strong> para criar um atalho.</li>
+              <li>Procure e adicione a ação <strong>Abrir URLs</strong>. Toque no campo da URL e cole o link copiado.</li>
+              <li>Dê ao atalho o nome <strong>Novo gasto</strong> e toque em <strong>OK</strong> para salvar.</li>
+              <li>Abra <strong>Ajustes → Acessibilidade → Toque → Toque Atrás → Toque Duplo</strong>.</li>
+              <li>Na lista, escolha o atalho <strong>Novo gasto</strong>.</li>
+              <li>Dê dois toques atrás do iPhone. No formulário que abrir, preencha os dados e toque em <strong>Salvar gasto</strong>.</li>
+            </ol>
+            <p>O iPhone faz a configuração; o site não pode ativá-la sozinho. Talvez seja necessário entrar na conta ao abrir o link. A disponibilidade depende do aparelho e do iOS.</p>
+          </details>
         </details>
 
         <section class="history-section" aria-labelledby="history-title">

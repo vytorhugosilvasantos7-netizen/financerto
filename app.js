@@ -77,6 +77,114 @@ document.querySelector("#copy-quick-link").addEventListener(
   },
 );
 
+const shortcutKey = document.querySelector("#shortcut-key");
+const shortcutStatus = document.querySelector("#shortcut-status");
+const shortcutCopyStatus = document.querySelector("#shortcut-copy-status");
+const shortcutKeySetup = document.querySelector("#shortcut-key-setup");
+const shortcutKeyButtons = [
+  document.querySelector("#create-shortcut-key"),
+  document.querySelector("#revoke-shortcut-key"),
+];
+
+if (config.supabaseUrl && config.publishableKey) {
+  document.querySelector("#shortcut-url").value =
+    `${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/add_shortcut_expense`;
+  document.querySelector("#shortcut-apikey").value = config.publishableKey;
+}
+
+function clearShortcutKey() {
+  shortcutKey.value = "";
+  shortcutKeySetup.hidden = true;
+}
+
+function setShortcutBusy(busy) {
+  shortcutKeyButtons.forEach((button) => {
+    button.disabled = busy;
+  });
+}
+
+shortcutKeyButtons[0].addEventListener("click", async () => {
+  if (!supabase || !currentUser) return;
+  if (!window.isSecureContext || !window.crypto?.getRandomValues) {
+    setStatus(shortcutStatus, "Abra o FinanCerto em HTTPS para criar a chave.", "error");
+    return;
+  }
+  if (!window.confirm("Criar uma nova chave desativa qualquer atalho anterior. Continuar?")) return;
+
+  const userId = currentUser.id;
+  clearShortcutKey();
+  setShortcutBusy(true);
+  setStatus(shortcutStatus, "Criando chave...");
+  try {
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    const key = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { error } = await supabase.rpc("set_expense_shortcut_key", { p_key: key });
+    if (currentUser?.id !== userId) return;
+    if (error) {
+      setStatus(shortcutStatus, `Não foi possível criar a chave: ${error.message}`, "error");
+      return;
+    }
+    shortcutKey.value = key;
+    shortcutKeySetup.hidden = false;
+    setStatus(shortcutStatus, "Chave criada. Copie e guarde no seu atalho.", "success");
+  } catch (error) {
+    if (currentUser?.id === userId) {
+      setStatus(shortcutStatus, `Não foi possível confirmar a criação. A chave anterior pode ter sido desativada; crie outra. ${error.message}`, "error");
+    }
+  } finally {
+    setShortcutBusy(false);
+  }
+});
+
+shortcutKeyButtons[1].addEventListener("click", async () => {
+  if (!supabase || !currentUser) return;
+  if (!window.confirm("Revogar a chave e impedir que o atalho salve gastos?")) return;
+
+  const userId = currentUser.id;
+  setShortcutBusy(true);
+  setStatus(shortcutStatus, "Revogando chave...");
+  try {
+    const { error } = await supabase.rpc("revoke_expense_shortcut_key");
+    if (currentUser?.id !== userId) return;
+    if (error) {
+      setStatus(shortcutStatus, `Não foi possível revogar a chave: ${error.message}`, "error");
+      return;
+    }
+    clearShortcutKey();
+    setStatus(shortcutStatus, "Chave revogada. O atalho não pode mais salvar gastos.", "success");
+  } catch (error) {
+    if (currentUser?.id === userId) {
+      setStatus(shortcutStatus, `Não foi possível revogar a chave: ${error.message}`, "error");
+    }
+  } finally {
+    setShortcutBusy(false);
+  }
+});
+
+document.querySelectorAll("[data-copy-shortcut]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const input = document.getElementById(button.dataset.copyShortcut);
+    const status = input === shortcutKey ? shortcutStatus : shortcutCopyStatus;
+    if (!input.value) {
+      setStatus(status, "O conteúdo para copiar ainda não está disponível.", "error");
+      return;
+    }
+    if (!navigator.clipboard?.writeText) {
+      input.select();
+      setStatus(status, "Selecione e copie o conteúdo manualmente.", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(input.value);
+      setStatus(status, "Copiado. Cole no app Atalhos.", "success");
+    } catch {
+      input.select();
+      setStatus(status, "Não foi possível copiar. Selecione e copie manualmente.", "error");
+    }
+  });
+});
+
 const monthRange = (month) => {
   const [year, monthNumber] = month.split("-").map(Number);
   const endYear = monthNumber === 12 ? year + 1 : year;
@@ -106,6 +214,9 @@ function setAuthView(user) {
     document.querySelector("#empty-state").hidden = true;
     document.querySelector("#app-status").hidden = true;
     document.querySelector("#user-initial").textContent = "";
+    clearShortcutKey();
+    setStatus(shortcutStatus, "");
+    setStatus(shortcutCopyStatus, "");
     expenseForm.reset();
     setStatus(document.querySelector("#expense-form-status"), "");
     if (expenseDialog.open) expenseDialog.close();
